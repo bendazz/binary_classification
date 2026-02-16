@@ -164,6 +164,13 @@
     margin-bottom: 0.25rem;
   }
 
+  .answer-box .probability {
+    font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    font-size: 0.9rem;
+    color: #555;
+    margin-bottom: 0.25rem;
+  }
+
   .answer-box .explanation {
     font-size: 0.9rem;
     color: #444;
@@ -192,6 +199,7 @@
   <header>
     <h1>Binary Classification Practice Problems</h1>
     <p>Each problem presents a labeled dataset and an unlabeled sample. Use the data to determine which class the sample belongs to. Click "Reveal Answer" to check your work. Use the CSV copy/toggle buttons to export data for analysis.</p>
+    <p style="color:#555; font-size:0.9rem; margin-top:0.5rem;">Training parameters: <code>torch.manual_seed(42)</code>, <code>lr=0.1</code>, <code>epochs=250</code>, <code>optim.SGD</code>, <code>nn.BCEWithLogitsLoss</code>, features standardized using <code>tensor.mean()</code> / <code>tensor.std()</code>.</p>
   </header>
   <main id="problems"></main>
 </div>
@@ -226,6 +234,7 @@ const problems = [
     ],
     sample: [3.3],
     answer: "Malignant",
+    probability: 0.7702,
     explanation: "With a size of 3.3 cm, this tumor falls above the approximate decision boundary (~2.5–3.0 cm). Larger tumors in this dataset are consistently malignant."
   },
   {
@@ -255,6 +264,7 @@ const problems = [
     ],
     sample: [6, 1],
     answer: "Fail",
+    probability: 0.2840,
     explanation: "While 6 study hours is moderate, only 1 practice exam was taken. Students in the dataset with similar low practice exam counts needed more study hours to pass. The combination suggests a fail."
   },
   {
@@ -286,6 +296,7 @@ const problems = [
     ],
     sample: [4, 3],
     answer: "Spam",
+    probability: 0.9645,
     explanation: "4 suspicious words combined with 3 links puts this email well into the spam region. In the dataset, emails with 3+ suspicious words and 2+ links are consistently classified as spam."
   },
   {
@@ -317,6 +328,7 @@ const problems = [
     ],
     sample: [72, 7],
     answer: "Churn",
+    probability: 0.9522,
     explanation: "A customer paying $72/month with only 7 months of tenure fits the churn profile: high charges combined with short tenure. Customers with similar values in the dataset consistently churned."
   },
   {
@@ -346,6 +358,7 @@ const problems = [
     ],
     sample: [52, 655, 0.31],
     answer: "Denied",
+    probability: 0.1903,
     explanation: "An income of $52k with a credit score of 655 and a debt-to-income ratio of 0.31 places this applicant in the denied region. The combination of moderate-low income, below-average credit, and high debt ratio matches denied applicants in the dataset."
   },
   {
@@ -376,6 +389,7 @@ const problems = [
     ],
     sample: [53, 242, 136],
     answer: "At Risk",
+    probability: 0.8831,
     explanation: "At age 53, with cholesterol of 242 mg/dL and resting BP of 136 mmHg, this patient matches the at-risk profile. In the dataset, patients above ~50 years old with cholesterol above ~230 and BP above ~130 are consistently classified as at risk."
   },
   {
@@ -407,6 +421,7 @@ const problems = [
     ],
     sample: [30.5, 132, 46, 86],
     answer: "Positive",
+    probability: 0.9254,
     explanation: "A BMI of 30.5, glucose of 132 mg/dL, age 46, and blood pressure of 86 mmHg all point toward a positive diabetes prediction. These values are above the approximate decision boundaries seen across all four features in the dataset."
   }
 ];
@@ -459,6 +474,7 @@ function renderProblem(p) {
       <button class="btn btn-primary" onclick="revealAnswer(${p.id})">Reveal Answer</button>
       <div class="answer-box ${answerClass}" id="answer-${p.id}">
         <div class="answer-label">${p.answer}</div>
+        <div class="probability">P(${p.classes[1]}) = ${p.probability.toFixed(4)} → ${p.probability >= 0.5 ? p.classes[1] : p.classes[0]}</div>
         <div class="explanation">${p.explanation}</div>
       </div>
     </div>`;
