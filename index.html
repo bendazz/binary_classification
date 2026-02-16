@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Binary Classification Practice Problems</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: #f5f5f5;
+    color: #333;
+    line-height: 1.6;
+    padding: 2rem 1rem;
+  }
+
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 2.5rem;
+  }
+
+  header h1 {
+    font-size: 1.8rem;
+    margin-bottom: 0.5rem;
+  }
+
+  header p {
+    color: #666;
+    max-width: 640px;
+    margin: 0 auto;
+  }
+
+  .card {
+    background: #fff;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+  }
+
+  .card-header {
+    margin-bottom: 1rem;
+  }
+
+  .card-header h2 {
+    font-size: 1.25rem;
+    margin-bottom: 0.25rem;
+  }
+
+  .card-header p {
+    color: #555;
+    font-size: 0.95rem;
+  }
+
+  .data-table-wrapper {
+    overflow-x: auto;
+    margin-bottom: 1rem;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    font-size: 0.85rem;
+  }
+
+  th, td {
+    padding: 0.4rem 0.75rem;
+    text-align: left;
+    border: 1px solid #e0e0e0;
+    white-space: nowrap;
+  }
+
+  th {
+    background: #f9f9f9;
+    font-weight: 600;
+  }
+
+  .btn {
+    display: inline-block;
+    padding: 0.4rem 0.9rem;
+    font-size: 0.85rem;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    background: #fff;
+    cursor: pointer;
+    transition: background 0.15s;
+    margin-right: 0.5rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .btn:hover { background: #f0f0f0; }
+
+  .btn-primary {
+    background: #4a90d9;
+    color: #fff;
+    border-color: #4a90d9;
+  }
+
+  .btn-primary:hover { background: #3a7bc8; }
+
+  .csv-block {
+    display: none;
+    background: #f8f8f8;
+    border: 1px solid #e0e0e0;
+    border-radius: 4px;
+    padding: 0.75rem;
+    margin-bottom: 1rem;
+    overflow-x: auto;
+  }
+
+  .csv-block pre {
+    font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    font-size: 0.82rem;
+    white-space: pre;
+    margin: 0;
+  }
+
+  .sample-box {
+    background: #fffbe6;
+    border: 2px solid #f0d760;
+    border-radius: 6px;
+    padding: 0.75rem 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .sample-box strong {
+    display: block;
+    margin-bottom: 0.3rem;
+  }
+
+  .sample-box .features {
+    font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    font-size: 0.9rem;
+  }
+
+  .answer-box {
+    display: none;
+    border-radius: 6px;
+    padding: 0.75rem 1rem;
+    margin-top: 0.5rem;
+  }
+
+  .answer-box.class-0 {
+    background: #e6f9e6;
+    border: 2px solid #5cb85c;
+  }
+
+  .answer-box.class-1 {
+    background: #fdecea;
+    border: 2px solid #e67e22;
+  }
+
+  .answer-box .answer-label {
+    font-weight: 700;
+    font-size: 1.05rem;
+    margin-bottom: 0.25rem;
+  }
+
+  .answer-box .explanation {
+    font-size: 0.9rem;
+    color: #444;
+  }
+
+  .copy-feedback {
+    display: inline-block;
+    margin-left: 0.25rem;
+    font-size: 0.8rem;
+    color: #5cb85c;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .copy-feedback.show { opacity: 1; }
+
+  @media (max-width: 600px) {
+    body { padding: 1rem 0.5rem; }
+    .card { padding: 1rem; }
+    header h1 { font-size: 1.4rem; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>Binary Classification Practice Problems</h1>
+    <p>Each problem presents a labeled dataset and an unlabeled sample. Use the data to determine which class the sample belongs to. Click "Reveal Answer" to check your work. Use the CSV copy/toggle buttons to export data for analysis.</p>
+  </header>
+  <main id="problems"></main>
+</div>
+
+<script>
+const problems = [
+  {
+    id: 1,
+    title: "Tumor Diagnosis",
+    description: "A doctor measures tumor size to help determine whether a tumor is benign or malignant. Given the dataset below, classify the new sample.",
+    features: ["Size (cm)"],
+    label: "Diagnosis",
+    classes: ["Benign", "Malignant"],
+    data: [
+      [0.5, "Benign"],
+      [0.9, "Benign"],
+      [1.0, "Benign"],
+      [1.2, "Benign"],
+      [1.5, "Benign"],
+      [1.8, "Benign"],
+      [2.0, "Benign"],
+      [2.1, "Benign"],
+      [2.5, "Benign"],
+      [3.0, "Malignant"],
+      [3.2, "Malignant"],
+      [3.5, "Malignant"],
+      [3.8, "Malignant"],
+      [4.0, "Malignant"],
+      [4.5, "Malignant"],
+      [5.0, "Malignant"],
+      [5.5, "Malignant"]
+    ],
+    sample: [3.3],
+    answer: "Malignant",
+    explanation: "With a size of 3.3 cm, this tumor falls above the approximate decision boundary (~2.5–3.0 cm). Larger tumors in this dataset are consistently malignant."
+  },
+  {
+    id: 2,
+    title: "Exam Pass / Fail",
+    description: "A university tracks study hours and practice exams taken to predict whether a student will pass the final exam.",
+    features: ["Study Hours", "Practice Exams"],
+    label: "Result",
+    classes: ["Fail", "Pass"],
+    data: [
+      [2, 1, "Fail"],
+      [3, 1, "Fail"],
+      [4, 1, "Fail"],
+      [3, 2, "Fail"],
+      [5, 1, "Fail"],
+      [4, 2, "Fail"],
+      [5, 2, "Fail"],
+      [6, 2, "Pass"],
+      [5, 3, "Pass"],
+      [6, 3, "Pass"],
+      [7, 2, "Pass"],
+      [7, 3, "Pass"],
+      [8, 1, "Pass"],
+      [8, 3, "Pass"],
+      [9, 2, "Pass"],
+      [10, 1, "Pass"]
+    ],
+    sample: [6, 1],
+    answer: "Fail",
+    explanation: "While 6 study hours is moderate, only 1 practice exam was taken. Students in the dataset with similar low practice exam counts needed more study hours to pass. The combination suggests a fail."
+  },
+  {
+    id: 3,
+    title: "Email Spam Detection",
+    description: "An email service counts suspicious keywords and link counts to classify messages as spam or not spam.",
+    features: ["Suspicious Words", "Links Count"],
+    label: "Class",
+    classes: ["Not Spam", "Spam"],
+    data: [
+      [0, 0, "Not Spam"],
+      [1, 0, "Not Spam"],
+      [0, 1, "Not Spam"],
+      [1, 1, "Not Spam"],
+      [2, 0, "Not Spam"],
+      [2, 1, "Not Spam"],
+      [1, 2, "Not Spam"],
+      [3, 1, "Not Spam"],
+      [3, 2, "Spam"],
+      [4, 1, "Spam"],
+      [4, 2, "Spam"],
+      [5, 2, "Spam"],
+      [3, 3, "Spam"],
+      [5, 3, "Spam"],
+      [6, 1, "Spam"],
+      [6, 3, "Spam"],
+      [7, 2, "Spam"],
+      [8, 4, "Spam"]
+    ],
+    sample: [4, 3],
+    answer: "Spam",
+    explanation: "4 suspicious words combined with 3 links puts this email well into the spam region. In the dataset, emails with 3+ suspicious words and 2+ links are consistently classified as spam."
+  },
+  {
+    id: 4,
+    title: "Customer Churn Prediction",
+    description: "A telecom company uses monthly charges and account tenure to predict whether a customer will churn (leave) or stay.",
+    features: ["Monthly Charges ($)", "Tenure (months)"],
+    label: "Outcome",
+    classes: ["Stay", "Churn"],
+    data: [
+      [30, 48, "Stay"],
+      [35, 36, "Stay"],
+      [40, 40, "Stay"],
+      [45, 30, "Stay"],
+      [50, 24, "Stay"],
+      [55, 20, "Stay"],
+      [40, 12, "Stay"],
+      [60, 36, "Stay"],
+      [50, 10, "Churn"],
+      [60, 6, "Churn"],
+      [65, 8, "Churn"],
+      [70, 4, "Churn"],
+      [75, 12, "Churn"],
+      [80, 3, "Churn"],
+      [85, 6, "Churn"],
+      [90, 2, "Churn"],
+      [70, 10, "Churn"],
+      [95, 5, "Churn"]
+    ],
+    sample: [72, 7],
+    answer: "Churn",
+    explanation: "A customer paying $72/month with only 7 months of tenure fits the churn profile: high charges combined with short tenure. Customers with similar values in the dataset consistently churned."
+  },
+  {
+    id: 5,
+    title: "Loan Approval",
+    description: "A bank evaluates loan applications using income, credit score, and debt-to-income ratio.",
+    features: ["Income ($k)", "Credit Score", "Debt-to-Income Ratio"],
+    label: "Decision",
+    classes: ["Denied", "Approved"],
+    data: [
+      [85, 720, 0.15, "Approved"],
+      [92, 750, 0.10, "Approved"],
+      [70, 700, 0.20, "Approved"],
+      [60, 680, 0.18, "Approved"],
+      [110, 780, 0.08, "Approved"],
+      [75, 710, 0.22, "Approved"],
+      [55, 690, 0.25, "Approved"],
+      [95, 740, 0.12, "Approved"],
+      [40, 620, 0.35, "Denied"],
+      [35, 580, 0.40, "Denied"],
+      [45, 640, 0.38, "Denied"],
+      [30, 600, 0.42, "Denied"],
+      [50, 650, 0.30, "Denied"],
+      [38, 610, 0.36, "Denied"],
+      [42, 630, 0.33, "Denied"],
+      [48, 660, 0.28, "Denied"]
+    ],
+    sample: [52, 655, 0.31],
+    answer: "Denied",
+    explanation: "An income of $52k with a credit score of 655 and a debt-to-income ratio of 0.31 places this applicant in the denied region. The combination of moderate-low income, below-average credit, and high debt ratio matches denied applicants in the dataset."
+  },
+  {
+    id: 6,
+    title: "Heart Disease Screening",
+    description: "A clinic uses age, cholesterol level, and resting blood pressure to screen patients for heart disease risk.",
+    features: ["Age", "Cholesterol (mg/dL)", "Resting BP (mmHg)"],
+    label: "Risk",
+    classes: ["Healthy", "At Risk"],
+    data: [
+      [29, 180, 110, "Healthy"],
+      [35, 190, 115, "Healthy"],
+      [40, 200, 120, "Healthy"],
+      [38, 195, 118, "Healthy"],
+      [32, 185, 112, "Healthy"],
+      [45, 210, 122, "Healthy"],
+      [42, 205, 125, "Healthy"],
+      [50, 220, 128, "Healthy"],
+      [52, 240, 135, "At Risk"],
+      [55, 250, 140, "At Risk"],
+      [58, 260, 145, "At Risk"],
+      [60, 270, 150, "At Risk"],
+      [62, 280, 148, "At Risk"],
+      [54, 245, 138, "At Risk"],
+      [57, 255, 142, "At Risk"],
+      [65, 290, 155, "At Risk"],
+      [48, 235, 132, "At Risk"]
+    ],
+    sample: [53, 242, 136],
+    answer: "At Risk",
+    explanation: "At age 53, with cholesterol of 242 mg/dL and resting BP of 136 mmHg, this patient matches the at-risk profile. In the dataset, patients above ~50 years old with cholesterol above ~230 and BP above ~130 are consistently classified as at risk."
+  },
+  {
+    id: 7,
+    title: "Diabetes Prediction",
+    description: "A health study uses BMI, fasting glucose, age, and blood pressure to predict diabetes status.",
+    features: ["BMI", "Glucose (mg/dL)", "Age", "Blood Pressure (mmHg)"],
+    label: "Diagnosis",
+    classes: ["Negative", "Positive"],
+    data: [
+      [22.0, 85, 25, 70, "Negative"],
+      [24.5, 90, 30, 72, "Negative"],
+      [23.0, 88, 28, 68, "Negative"],
+      [25.0, 92, 35, 74, "Negative"],
+      [26.0, 95, 32, 76, "Negative"],
+      [21.5, 82, 22, 66, "Negative"],
+      [27.0, 100, 40, 78, "Negative"],
+      [25.5, 98, 38, 75, "Negative"],
+      [28.0, 105, 42, 80, "Negative"],
+      [30.0, 130, 45, 85, "Positive"],
+      [32.5, 140, 50, 88, "Positive"],
+      [34.0, 150, 52, 90, "Positive"],
+      [31.0, 135, 48, 86, "Positive"],
+      [33.0, 145, 55, 92, "Positive"],
+      [35.0, 155, 58, 94, "Positive"],
+      [36.0, 160, 60, 96, "Positive"],
+      [29.5, 125, 44, 84, "Positive"],
+      [31.5, 138, 47, 87, "Positive"]
+    ],
+    sample: [30.5, 132, 46, 86],
+    answer: "Positive",
+    explanation: "A BMI of 30.5, glucose of 132 mg/dL, age 46, and blood pressure of 86 mmHg all point toward a positive diabetes prediction. These values are above the approximate decision boundaries seen across all four features in the dataset."
+  }
+];
+
+function buildCSV(problem) {
+  const header = [...problem.features, problem.label].join(",");
+  const rows = problem.data.map(row => row.join(","));
+  return [header, ...rows].join("\n");
+}
+
+function renderProblem(p) {
+  const csv = buildCSV(p);
+  const featureCols = p.features.length;
+  const answerClass = p.answer === p.classes[0] ? "class-0" : "class-1";
+
+  const sampleFeatures = p.features.map((f, i) => `${f}: <strong>${p.sample[i]}</strong>`).join(" &nbsp;|&nbsp; ");
+
+  let tableRows = "";
+  for (const row of p.data) {
+    const cells = row.map(v => `<td>${v}</td>`).join("");
+    tableRows += `<tr>${cells}</tr>`;
+  }
+
+  const headerCells = [...p.features, p.label].map(h => `<th>${h}</th>`).join("");
+
+  return `
+    <div class="card" id="problem-${p.id}">
+      <div class="card-header">
+        <h2>Problem ${p.id}: ${p.title}</h2>
+        <p>${p.description}</p>
+      </div>
+      <div class="data-table-wrapper">
+        <table>
+          <thead><tr>${headerCells}</tr></thead>
+          <tbody>${tableRows}</tbody>
+        </table>
+      </div>
+      <div>
+        <button class="btn" onclick="copyCSV(${p.id})">Copy CSV</button>
+        <span class="copy-feedback" id="copy-fb-${p.id}">Copied!</span>
+        <button class="btn" onclick="toggleCSV(${p.id})">Toggle CSV</button>
+      </div>
+      <div class="csv-block" id="csv-${p.id}">
+        <pre>${csv}</pre>
+      </div>
+      <div class="sample-box">
+        <strong>Classify this sample:</strong>
+        <span class="features">${sampleFeatures}</span>
+      </div>
+      <button class="btn btn-primary" onclick="revealAnswer(${p.id})">Reveal Answer</button>
+      <div class="answer-box ${answerClass}" id="answer-${p.id}">
+        <div class="answer-label">${p.answer}</div>
+        <div class="explanation">${p.explanation}</div>
+      </div>
+    </div>`;
+}
+
+function copyCSV(id) {
+  const p = problems.find(x => x.id === id);
+  const csv = buildCSV(p);
+  navigator.clipboard.writeText(csv).then(() => {
+    const fb = document.getElementById(`copy-fb-${id}`);
+    fb.classList.add("show");
+    setTimeout(() => fb.classList.remove("show"), 1500);
+  });
+}
+
+function toggleCSV(id) {
+  const el = document.getElementById(`csv-${id}`);
+  el.style.display = el.style.display === "block" ? "none" : "block";
+}
+
+function revealAnswer(id) {
+  const el = document.getElementById(`answer-${id}`);
+  el.style.display = el.style.display === "block" ? "none" : "block";
+}
+
+document.getElementById("problems").innerHTML = problems.map(renderProblem).join("");
+</script>
+</body>
+</html>
